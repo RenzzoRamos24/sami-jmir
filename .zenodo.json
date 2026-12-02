@@ -1,0 +1,12 @@
+{
+  "title": "Sami: school mental health screening platform",
+  "version": "1.1.0",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Source code of the Sami school mental health screening platform and the analysis scripts for the JMIR Mental Health manuscript. Contains no participant data.",
+  "creators": [
+    {"name": "Gutiérrez Ramos, Renzo Hubert", "affiliation": "Universidad Peruana de Ciencias Aplicadas", "orcid": "0009-0003-2458-6114"},
+    {"name": "Samanez Narváez, Rafael", "affiliation": "Universidad Peruana de Ciencias Aplicadas", "orcid": "0009-0002-1406-2088"}
+  ],
+  "keywords": ["school mental health", "screening", "PHQ-A", "GAD-7", "support vector machine", "BETO"]
+}

@@ -72,3 +72,30 @@ read the production database (read-only) and need `DB_SERVER`, `DB_NAME`,
 ## Licence
 
 MIT. See `LICENSE`.
+
+## Version jmir-v2 (1.1.0)
+
+Adds the scripts for the second clinical rater and the sentence-level evaluation of BETO
+(manuscript results on inter-rater agreement and on BETO). **The repository contains no participant
+data**: the scripts read local files under `data/v4/` and `reports/` (git-ignored) or, for export only,
+the production database through `DATABASE_URL` (read-only). No answers, labels, sentences or case codes
+are included.
+
+| Script | Reproduces | Input (not included) |
+|---|---|---|
+| `scripts/exportar_v4.py` | Export of the inputs below (read-only; no free text) | `DATABASE_URL` |
+| `scripts/seleccion_v4.py` | Stratified sample of 100 sentences by BETO score (seed 20261201, weights N/n) and keyword-based enrichment batch (seed 20261203); `--verificar` checks them against the stored plan | `DATABASE_URL` (responses read in memory only) |
+| `scripts/analisis_v4_acuerdo.py` | Agreement between the two raters (κ, weighted κ, 5×5 and 2×2 tables) and rules / PHQ-A ≥ 10 / SVM against rater 2 | `data/v4/etiquetas_caso_ciegas_2026-12-01.json`, `reports/loocv_comparacion_modelos.csv` |
+| `scripts/analisis_v4_beto_tabla.py` | BETO table: dominant category and detections over 1,005 sentences, anxiety by student, students with crisis sentences | `data/v4/beto_frases.json`, `data/v4/etiquetas_caso*.json`, `reports/loocv_comparacion_modelos.csv` |
+| `scripts/analisis_v4_beto_frases.py` | Sentence-level BETO vs rater 2 on the weighted sample (4 categories, 3 classes, clinical signal, crisis) and enrichment batches | `data/v4/etiquetas_frase_psi02.json` |
+| `scripts/analisis_v4_calibrado.py` | Zero-shot vs recalibrated threshold vs logistic classifier on BETO scores (CV 5×20); evaluation on the weighted sample training with 124 or 226 sentences | `data/v4/etiquetas_frase_psi02.json` |
+| `scripts/analisis_v4_ic.py` | 95 % bootstrap CIs (10,000 resamples, seed 20261013) for zero-shot BETO, the calibrated classifier and the κ difference | `data/v4/etiquetas_frase_psi02.json` |
+| `scripts/analisis_v4_finetune.py` | Full fine-tuning of BETO on 124 sentences (CV 5×2), reference only | `data/v4/etiquetas_frase_psi02.json`, `DATABASE_URL` (responses in memory only) |
+
+Notes:
+- Rater 2 edited 4 case labels on 2026-12-02, after the clinical panel had been unlocked for that
+  account and after viewing system outputs. Agreement analyses use the blind snapshot exported on
+  2026-12-01 (`etiquetas_caso_ciegas_2026-12-01.json`); the current database contains the edited values.
+- In `analisis_v4_calibrado.py` the "124-sentence" training set is defined by labelling time
+  (before the keyword batch); the first run defined it by batch, which included 2 extra sentences.
+  κ differs by 0.01.
